@@ -2,9 +2,10 @@
 
 A small troubleshooter for players of the Infinite Leaftide server who can't connect or keep getting disconnected.
 
-**Status: not released yet.** The program is being built. Until it is, the **Connection History** page on the
-Infinite Leaftide web portal already explains each disconnect and, where the evidence is clear, what is most likely
-wrong and what to try.
+**Status: not released yet.** The network, VPN, Wi-Fi/wired and game window checks are written; the game file and
+plugin checks and the download button on the web portal are still to come. Until the first release, the
+**Connection History** page on the Infinite Leaftide web portal already explains each disconnect and, where the
+evidence is clear, what is most likely wrong and what to try.
 
 ## What it will do
 
@@ -18,11 +19,14 @@ of the connection, which the server can't see:
 - whether your game files match the server's version
 - which Decal plugins are enabled, compared with a list of known problem plugins
 
+The network test sends the same "server list ping" that server trackers use: the server answers it without
+creating a session or touching any account.
+
 ## What it will never do
 
 - read launcher password files, or ask for any password
 - change your router, Windows network settings or firewall
-- delete your files, or install anything
+- delete your files (apart from its own downloaded copy), or install anything
 - send anything before you have seen the full report, or send it anywhere except your own Connection History page
 - give the server any extra access: its one-time link only lets it post its report to your page
 
@@ -37,6 +41,16 @@ and the file's SHA-256 checksum, so you can check that your download matches thi
 
 ```powershell
 Get-FileHash .\LeaftideCheck-*.exe -Algorithm SHA256
+```
+
+## Building it yourself
+
+```powershell
+dotnet test tests/LeaftideCheck.Tests -c Release
+```
+
+```powershell
+dotnet run --project src/LeaftideCheck -- --server your.game.server --port 9000
 ```
 
 ## License

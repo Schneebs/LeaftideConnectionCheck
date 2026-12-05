@@ -1,0 +1,31 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/LeaftideCheck.Tests -c Release
+      - name: Publish
+        shell: pwsh
+        env:
+          PORTAL_URL: ${{ vars.PORTAL_URL }}
+          GAME_HOST: ${{ vars.GAME_HOST }}
+        run: |
+          if (-not $env:PORTAL_URL -or -not $env:GAME_HOST) { throw "Set the PORTAL_URL and GAME_HOST repository variables first." }
+          dotnet publish src/LeaftideCheck -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:PublishTrimmed=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:ContinuousIntegrationBuild=true "-p:PortalUrl=$env:PORTAL_URL" "-p:GameHost=$env:GAME_HOST" -o publish
+          $hash = (Get-FileHash publish/LeaftideCheck.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  LeaftideCheck.exe" | Out-File -Encoding ascii publish/LeaftideCheck.exe.sha256
+          "Built from commit $env:GITHUB_SHA`n`nSHA-256: $hash" | Out-File -Encoding utf8 notes.md
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$env:GITHUB_REF_NAME" publish/LeaftideCheck.exe publish/LeaftideCheck.exe.sha256 --notes-file notes.md
